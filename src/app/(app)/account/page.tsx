@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
 import { STAFF_MESSAGES } from "@/lib/staff/employee";
 import { createClient } from "@/lib/supabase/server";
-import { ChangePasswordButton, ChangePasswordSheet } from "./password-sheet";
+import { ChangePasswordDialog } from "./password-dialog";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -21,7 +21,7 @@ const ROLE_LABELS: Record<string, string> = {
 /**
  * Акаунт (ADR 0011): однаково для кожної ролі — один список рядків Name, Email, Role, Password (як налаштування).
  * Ім'я, email і роль — лише для читання (ім'я й email змінює адміністратор, requirements/product.md); пароль — свій, з
- * поточним паролем, у панелі справа за `?password=1` (як адмінська форма з кількох полів, DESIGN.md розділ 5).
+ * поточним паролем, у діалозі «Change password» з рядка Password (DESIGN.md розділ 5, `Dialog`).
  */
 export default async function AccountPage() {
   const supabase = await createClient();
@@ -48,7 +48,7 @@ export default async function AccountPage() {
           <ReadOnlyRow id="account-name" label="Name" value={name} />
           <ReadOnlyRow id="account-email" label="Email" value={email} />
           <Row label="Role">{role}</Row>
-          <Row label="Password" action={<ChangePasswordButton />}>
+          <Row label="Password" action={<ChangePasswordDialog />}>
             <span aria-hidden="true" className="tracking-widest text-muted-foreground">
               ••••••••
             </span>
@@ -64,7 +64,6 @@ export default async function AccountPage() {
           {STAFF_MESSAGES.adminChangesNames}
         </p>
       </Card>
-      <ChangePasswordSheet />
     </>
   );
 }
