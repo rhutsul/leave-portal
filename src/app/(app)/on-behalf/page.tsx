@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CircleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -41,7 +42,16 @@ export default async function OnBehalfPage() {
   const { data: rows, error } = await supabase.rpc("on_behalf_employees");
   return (
     <>
-      <PageHeader title="Request on behalf" description={error || !rows?.length ? undefined : "Record leave for an employee of your positions."} />
+      <PageHeader
+        title="Request on behalf"
+        description={error || !rows?.length ? undefined : "Record leave for an employee of your positions."}
+        breadcrumb={
+          // Заявка від імені — частина розділу «Decisions» (окремого пункту меню немає, DESIGN.md `AppNav`).
+          <Link href="/decisions" className="text-primary underline-offset-2 hover:underline">
+            ← Decisions
+          </Link>
+        }
+      />
       <Content rows={rows} error={error} />
     </>
   );

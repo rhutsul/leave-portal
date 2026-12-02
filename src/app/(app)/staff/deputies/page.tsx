@@ -103,6 +103,11 @@ export default async function DeputiesPage({ searchParams }: PageProps<"/staff/d
     <>
       <PageHeader
         title="Deputies"
+        breadcrumb={
+          <Link href="/staff" className="text-primary underline-offset-2 hover:underline">
+            ← Employees
+          </Link>
+        }
         description="A deputy decides the records of an absent manager's positions on the days of the assignment."
         actions={!rolesError && <AssignDeputyLink />}
       />

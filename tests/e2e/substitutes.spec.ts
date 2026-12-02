@@ -434,8 +434,9 @@ test.describe("My substitutions", () => {
         });
 
         await when(`${assistant.email} opens "My substitutions"`, async () => {
-          await page.goto("/");
-          await page.getByRole("link", { name: "My substitutions" }).first().click();
+          // «My substitutions» — частина розділу «My requests»: кнопка в його шапці.
+          await page.goto("/requests");
+          await page.getByRole("main").getByRole("link", { name: "My substitutions" }).click();
           await expect(page.getByRole("heading", { level: 1, name: "My substitutions" })).toBeVisible();
         });
 

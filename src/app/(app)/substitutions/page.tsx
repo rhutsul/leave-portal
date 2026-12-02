@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { UserRound } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -38,7 +39,15 @@ export default async function SubstitutionsPage() {
 
   return (
     <>
-      <PageHeader title="My substitutions" description="Records where you cover for someone." />
+      <PageHeader
+        title="My substitutions"
+        description="Records where you cover for someone."
+        breadcrumb={
+          <Link href="/requests" className="text-primary underline-offset-2 hover:underline">
+            ← My requests
+          </Link>
+        }
+      />
       {error ? (
         <Alert variant="destructive" role="alert">
           <AlertDescription>The substitutions could not be loaded. Please reload the page.</AlertDescription>
