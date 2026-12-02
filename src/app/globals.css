@@ -416,10 +416,11 @@
     mask-image: radial-gradient(closest-side, black 35%, transparent);
   }
   /* Секція landing проявляється, коли заходить в екран: прокрутка веде анімацію (scroll-driven), без JS. Де
-     animation-timeline немає або ввімкнено reduced motion — секція просто на місці. */
+     animation-timeline немає, ввімкнено reduced motion або людина вимкнула анімацію фону (ADR 0014) — секція просто
+     на місці. */
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .welcome-reveal {
+      :root:not([data-field="off"]) .welcome-reveal {
         animation: welcome-reveal linear both;
         animation-timeline: view();
         animation-range: entry 0% entry 60%;

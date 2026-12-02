@@ -9,8 +9,9 @@ import { Logo } from "@/components/ui/logo";
 import { ParticleField } from "@/components/ui/particle-field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { FieldToggle } from "@/components/ui/field-toggle";
 import { ThemeMenu } from "@/components/ui/theme-menu";
-import { parseTheme, THEME_COOKIE } from "@/lib/preferences";
+import { FIELD_COOKIE, isFieldOff, parseTheme, THEME_COOKIE } from "@/lib/preferences";
 import { STAFF_MESSAGES } from "@/lib/staff/employee";
 import { login } from "./actions";
 
@@ -33,12 +34,15 @@ const ERRORS: Record<string, string> = {
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
   const message = typeof error === "string" ? ERRORS[error] : undefined;
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const cookieStore = await cookies();
+  const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
+  const fieldOff = isFieldOff(cookieStore.get(FIELD_COOKIE)?.value);
 
   return (
     <div className="welcome-field group/login relative flex flex-1 flex-col overflow-hidden text-sm text-foreground">
       <ParticleField
         variant="login"
+        off={fieldOff}
         className="absolute inset-x-0 top-14 z-0 h-[330px] lg:inset-x-auto lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[62%]"
       />
       <header className="relative z-10 flex h-14 items-center justify-between pr-2 pl-4 md:px-12 lg:h-auto lg:py-4.5">
@@ -46,8 +50,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <Logo className="size-6.5" />
           Leave Portal
         </Link>
-        {/* Тема доступна й до входу (ADR 0005): той самий вибір, та сама cookie. */}
+        {/* Тема доступна й до входу (ADR 0005); поруч — вимикач анімації фону (ADR 0014). */}
         <span className="flex pointer-coarse:*:size-11">
+          <FieldToggle initialOff={fieldOff} />
           <ThemeMenu initial={theme} />
         </span>
       </header>

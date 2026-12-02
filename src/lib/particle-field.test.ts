@@ -130,6 +130,12 @@ describe("fieldTier", () => {
     }
   });
 
+  it("loads no field once the person turned the animation off, even on a strong desktop", () => {
+    expect(fieldTier({ ...desktop, off: true })).toBe("none");
+    expect(fieldTier({ ...phone, off: true })).toBe("none");
+    expect(fieldTier({ ...desktop, off: false })).toBe("full");
+  });
+
   it("drops the light field with Save-Data or on a weak device", () => {
     expect(fieldTier({ ...phone, saveData: true })).toBe("none");
     expect(fieldTier({ ...phone, cores: 4 })).toBe("none");

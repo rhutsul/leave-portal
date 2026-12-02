@@ -19,6 +19,18 @@ export function themeAttribute(theme: Theme): "light" | "dark" | undefined {
   return theme === "system" ? undefined : theme;
 }
 
+/**
+ * Анімація фону на `/login` і `/welcome` (поле частинок, ADR 0014): cookie `field=off` — людина вимкнула її кнопкою в
+ * шапці; будь-що інше — увімкнено (далі вирішують reduced motion, WebGL2 і пристрій, ADR 0007, 0008).
+ */
+export const FIELD_COOKIE = "field";
+/** Атрибут на `<html>`, яким кнопка вимикає поле одразу, без перезавантаження. */
+export const FIELD_ATTRIBUTE = "data-field";
+
+export function isFieldOff(value: string | undefined): boolean {
+  return value === "off";
+}
+
 export function isSidebarCollapsed(value: string | undefined): boolean {
   return value === "collapsed";
 }
