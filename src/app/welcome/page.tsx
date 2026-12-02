@@ -313,7 +313,7 @@ export default async function WelcomePage() {
     // overflow-x-clip: декор, що виступає за край (картки прев'ю Overview), не дає прокрутки вбік, а sticky поля працює.
     <div className="welcome-field group/welcome flex flex-1 flex-col overflow-x-clip text-foreground">
       {/* Одне поле на всю сторінку: липке за вмістом, форма змінюється за прокруткою (ADR 0007). */}
-      <ParticleField variant="welcome" off={fieldOff} className="sticky top-0 z-0 -mb-[100vh] h-screen" />
+      <ParticleField variant="welcome" className="sticky top-0 z-0 -mb-[100vh] h-screen" />
       <Header signedIn={signedIn} theme={theme} fieldOff={fieldOff} />
       <main className="relative z-1 flex flex-col">
         <Hero signedIn={signedIn} />

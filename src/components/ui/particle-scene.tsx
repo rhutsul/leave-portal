@@ -26,6 +26,7 @@ import {
   type FieldTier,
   type FieldVariant,
 } from "@/lib/particle-field";
+import { FIELD_ATTRIBUTE } from "@/lib/preferences";
 import { FRAGMENT, VERTEX } from "./particle-shaders";
 
 /**
@@ -55,6 +56,8 @@ const OFF = 9;
 const FAR = new Vector2(OFF, OFF);
 
 const reducedQuery = () => window.matchMedia("(prefers-reduced-motion: reduce)");
+/** Людина поставила анімацію фону на паузу кнопкою в шапці (FieldToggle, ADR 0014). */
+const pausedByPerson = () => document.documentElement.getAttribute(FIELD_ATTRIBUTE) === "off";
 
 /** Один цикл погойдування поля — токен `--duration-ambient` (DESIGN.md, розділ 11), у секундах. */
 function ambientSeconds() {
@@ -213,6 +216,8 @@ export default function ParticleScene({
     let born = last;
     let announced = false;
     const reduced = reducedQuery();
+    // Застиглий кадр — і з reduced motion, і на паузі (ADR 0014): форми, кольори й прокрутка ті самі, лише без руху.
+    const isStill = () => reduced.matches || pausedByPerson();
     const sway = (2 * Math.PI) / ambientSeconds();
 
     const resize = () => {
@@ -240,7 +245,7 @@ export default function ParticleScene({
       if (!announced) born = now;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const still = reduced.matches;
+      const still = isStill();
       // Поява — за реальний час від появи сцени, а не за кількість кадрів; reduced motion — одразу на місці.
       u.uIntro.value = still ? 1 : Math.min(1, (now - born) / 1000 / INTRO_SECONDS);
       state.stage = still ? state.target : approach(state.stage, state.target, dt, 2.4);
@@ -271,9 +276,9 @@ export default function ParticleScene({
       frame = 0;
       if (!live()) return;
       draw(now);
-      if (!reduced.matches) frame = requestAnimationFrame(loop);
+      if (!isStill()) frame = requestAnimationFrame(loop);
     };
-    // Розбудити цикл; з reduced motion — один кадр на зміну (тема, розмір, прокрутка).
+    // Розбудити цикл; застиглий кадр (reduced motion, пауза) — один кадр на зміну (тема, розмір, прокрутка, пауза).
     const wake = () => {
       if (!live() || frame) return;
       last = performance.now();
@@ -357,6 +362,8 @@ export default function ParticleScene({
     renderer.domElement.addEventListener("webglcontextrestored", onRestored);
     const themes = new MutationObserver(onTheme);
     themes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    const pause = new MutationObserver(wake);
+    pause.observe(document.documentElement, { attributes: true, attributeFilter: [FIELD_ATTRIBUTE] });
     const scheme = window.matchMedia("(prefers-color-scheme: dark)");
     scheme.addEventListener("change", onTheme);
     reduced.addEventListener("change", wake);
@@ -377,6 +384,7 @@ export default function ParticleScene({
       io.disconnect();
       sizes.disconnect();
       themes.disconnect();
+      pause.disconnect();
       scheme.removeEventListener("change", onTheme);
       reduced.removeEventListener("change", wake);
       window.removeEventListener("pointermove", onPointer);

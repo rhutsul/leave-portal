@@ -20,11 +20,11 @@ export function themeAttribute(theme: Theme): "light" | "dark" | undefined {
 }
 
 /**
- * Анімація фону на `/login` і `/welcome` (поле частинок, ADR 0014): cookie `field=off` — людина вимкнула її кнопкою в
- * шапці; будь-що інше — увімкнено (далі вирішують reduced motion, WebGL2 і пристрій, ADR 0007, 0008).
+ * Анімація фону на `/login` і `/welcome` (поле частинок, ADR 0014): cookie `field=off` — людина поставила її на паузу
+ * кнопкою в шапці (поле лишається застиглим кадром); будь-що інше — рух як завжди (ADR 0007, 0008).
  */
 export const FIELD_COOKIE = "field";
-/** Атрибут на `<html>`, яким кнопка вимикає поле одразу, без перезавантаження. */
+/** Атрибут на `<html>`: за ним сцена й CSS зупиняють рух одразу, без перезавантаження. */
 export const FIELD_ATTRIBUTE = "data-field";
 
 export function isFieldOff(value: string | undefined): boolean {

@@ -6,11 +6,11 @@ import { FIELD_ATTRIBUTE, FIELD_COOKIE, preferenceCookie } from "@/lib/preferenc
 import { Button } from "./button";
 
 /**
- * Вимикач анімації фону на `/login` і `/welcome` (ADR 0014): поле частинок three.js важке для слабкої системи, а
- * автоматика (ADR 0007, 0008) не вимикає повне поле на настільному. Вимкнено — cookie `field=off` і `data-field="off"`
- * на `<html>`: поле розмонтовується одразу, а наступні сторінки сервер віддає без нього й без чанка three.
- * Перемикач: назва стала, стан — `aria-pressed` (як `PasswordInput`); підказка для миші каже дію.
- * `initialOff` — cookie, яку прочитав сервер, тож кнопка збігається з його розміткою.
+ * Пауза анімації фону на `/login` і `/welcome` (ADR 0014): поле частинок лишається на місці застиглим кадром, як із
+ * `prefers-reduced-motion`, — без циклу кадрів, погойдування й відштовхування від курсора; на `/welcome` форми
+ * змінюються за прокруткою одразу, без перельоту. На паузі — cookie `field=off` і `data-field="off"` на `<html>`, тож
+ * і наступні сторінки відкриваються застиглими. Перемикач: назва стала, стан — `aria-pressed` (як `PasswordInput`);
+ * підказка для миші каже дію. `initialOff` — cookie, яку прочитав сервер, тож кнопка збігається з його розміткою.
  */
 export function FieldToggle({ initialOff }: { initialOff: boolean }) {
   const [off, setOff] = useState(initialOff);
@@ -30,7 +30,7 @@ export function FieldToggle({ initialOff }: { initialOff: boolean }) {
       size="icon-sm"
       aria-label="Background animation"
       aria-pressed={!off}
-      title={off ? "Turn on background animation" : "Turn off background animation"}
+      title={off ? "Play background animation" : "Pause background animation"}
       onClick={toggle}
     >
       {off ? <Play /> : <Pause />}

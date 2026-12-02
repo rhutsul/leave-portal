@@ -22,7 +22,7 @@ describe("preferences cookies", () => {
     expect(isSidebarCollapsed(undefined)).toBe(false);
   });
 
-  it("turns the background animation off only for the value off", () => {
+  it("pauses the background animation only for the value off", () => {
     expect(isFieldOff("off")).toBe(true);
     expect(isFieldOff("on")).toBe(false);
     expect(isFieldOff("OFF")).toBe(false);

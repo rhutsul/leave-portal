@@ -29,7 +29,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // System — без атрибута, далі вирішує prefers-color-scheme у globals.css.
   const cookieStore = await cookies();
   const theme = themeAttribute(parseTheme(cookieStore.get(THEME_COOKIE)?.value));
-  // Анімацію фону /login і /welcome людина вимкнула кнопкою (ADR 0014): атрибут читають поле частинок і CSS.
+  // Анімацію фону /login і /welcome поставлено на паузу кнопкою (ADR 0014): атрибут читають сцена поля й CSS.
   const fieldOff = isFieldOff(cookieStore.get(FIELD_COOKIE)?.value);
   return (
     <html

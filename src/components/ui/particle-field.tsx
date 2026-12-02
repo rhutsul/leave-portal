@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { fieldTier, type FieldLayout, type FieldTier, type FieldVariant } from "@/lib/particle-field";
-import { FIELD_ATTRIBUTE } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 
 // three — окремим чанком, лише на клієнті й після першого відмальовування: ні в HTML сервера, ні в бандлі робочих
@@ -16,18 +15,13 @@ const ParticleScene = dynamic(loadScene, { ssr: false });
 const WIDE = "(min-width: 64rem)";
 const FINE = "(pointer: fine)";
 const REDUCED = "(prefers-reduced-motion: reduce)";
-// Кнопка в шапці (FieldToggle, ADR 0014) вимикає поле атрибутом `data-field="off"` на `<html>` — стежимо й за ним.
 function subscribeTier(onChange: () => void) {
   const queries = [WIDE, FINE, REDUCED].map((q) => window.matchMedia(q));
   for (const query of queries) query.addEventListener("change", onChange);
-  const toggled = new MutationObserver(onChange);
-  toggled.observe(document.documentElement, { attributes: true, attributeFilter: [FIELD_ATTRIBUTE] });
   return () => {
     for (const query of queries) query.removeEventListener("change", onChange);
-    toggled.disconnect();
   };
 }
-const fieldOff = () => document.documentElement.getAttribute(FIELD_ATTRIBUTE) === "off";
 
 /** Navigator з нестандартними властивостями: `deviceMemory` і `connection` є лише в Chromium. */
 type DeviceNavigator = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
@@ -39,7 +33,6 @@ function readTier(): `${FieldTier}:${FieldLayout}` {
     wide: window.matchMedia(WIDE).matches,
     finePointer: window.matchMedia(FINE).matches,
     reducedMotion: window.matchMedia(REDUCED).matches,
-    off: fieldOff(),
     saveData: nav.connection?.saveData,
     cores: nav.hardwareConcurrency || undefined,
     memory: nav.deviceMemory,
@@ -147,16 +140,7 @@ function useSceneMount(ready: boolean) {
  * ще немає, на місці аркуша тихо «дихає» пляма з точок. Сцена малює перший кадр — пляма згасає, а точки злітаються на
  * її місце.
  */
-export function ParticleField({
-  variant,
-  off = false,
-  className,
-}: {
-  variant: FieldVariant;
-  /** Cookie `field=off`, яку прочитав сервер: розмітка одразу без поля, без стрибка розкладки (ADR 0014). */
-  off?: boolean;
-  className?: string;
-}) {
+export function ParticleField({ variant, className }: { variant: FieldVariant; className?: string }) {
   const [tier, layout] = useFieldTier();
   const loaded = useSyncExternalStore(subscribeLoad, isLoaded, loadedOnServer);
   const on = tier !== "none";
@@ -169,7 +153,7 @@ export function ParticleField({
   return (
     <div
       aria-hidden="true"
-      data-field-tier={known ? tier : off ? "none" : undefined}
+      data-field-tier={known ? tier : undefined}
       className={cn("pointer-events-none", !on && "hidden", className)}
     >
       {waiting && !ghostGone && (

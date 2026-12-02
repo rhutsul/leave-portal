@@ -49,8 +49,6 @@ export interface FieldEnvironment {
   /** `pointer: fine` — миша чи тачпад як основний вказівник. */
   finePointer: boolean;
   reducedMotion: boolean;
-  /** Людина сама вимкнула анімацію фону кнопкою в шапці (cookie `field`, ADR 0014). */
-  off?: boolean;
   webgl2: boolean;
   /** `navigator.connection.saveData`. */
   saveData?: boolean;
@@ -65,11 +63,10 @@ export const WEAK_LIMIT = 4;
 
 /**
  * Рівень поля: повне — від `lg` з мишею; легке — вужче за `lg` або на дотику, але не з економією трафіку й не на
- * слабкому пристрої; без WebGL2, з prefers-reduced-motion чи вимкнене людиною (ADR 0014) — поля немає ніде. Повне
- * поле умови легкого не вимикають.
+ * слабкому пристрої; без WebGL2 чи з prefers-reduced-motion поля немає ніде. Повне поле умови легкого не вимикають.
  */
 export function fieldTier(env: FieldEnvironment): FieldTier {
-  if (env.off || env.reducedMotion || !env.webgl2) return "none";
+  if (env.reducedMotion || !env.webgl2) return "none";
   if (env.wide && env.finePointer) return "full";
   const weak = (env.cores !== undefined && env.cores <= WEAK_LIMIT) || (env.memory !== undefined && env.memory <= WEAK_LIMIT);
   return env.saveData || weak ? "none" : "light";
