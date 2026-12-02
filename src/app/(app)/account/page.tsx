@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
 import { STAFF_MESSAGES } from "@/lib/staff/employee";
 import { createClient } from "@/lib/supabase/server";
+import { EditDetailsDialog } from "./details-dialog";
 import { ChangePasswordDialog } from "./password-dialog";
 
 export const metadata: Metadata = { title: "Account" };
@@ -20,7 +21,8 @@ const ROLE_LABELS: Record<string, string> = {
 
 /**
  * Акаунт (ADR 0011): однаково для кожної ролі — один список рядків Name, Email, Role, Password (як налаштування).
- * Ім'я, email і роль — лише для читання (ім'я й email змінює адміністратор, requirements/product.md); пароль — свій, з
+ * Ім'я, email і роль — лише для читання (ім'я й email змінює адміністратор, requirements/product.md; сам адміністратор —
+ * і власні, діалогом «Edit» з тією самою формою, що на картці працівника, AC-STAFF-11); пароль — свій, з
  * поточним паролем, у діалозі «Change password» з рядка Password (DESIGN.md розділ 5, `Dialog`).
  */
 export default async function AccountPage() {
@@ -38,6 +40,9 @@ export default async function AccountPage() {
   const email = profile?.email ?? claims.email ?? "";
   const name = profile?.full_name ?? email;
   const role = profile?.role ? (ROLE_LABELS[profile.role] ?? profile.role) : "—";
+  // Адміністратор змінює імена й email (AC-STAFF-11) — і власні теж, тут же; іншим — замочок і текст AC-STAFF-12.
+  const admin = profile?.role === "admin";
+  const edit = admin ? <EditDetailsDialog employeeId={claims.sub} name={profile?.full_name ?? ""} email={email} /> : null;
 
   return (
     <>
@@ -45,8 +50,8 @@ export default async function AccountPage() {
       <Card className="gap-0 py-0">
         <dl className="divide-y divide-border">
           {/* AC-STAFF-12: ім'я й email — лише для читання, під списком текст AC; змінити їх в обхід не дає база (D5). */}
-          <ReadOnlyRow id="account-name" label="Name" value={name} />
-          <ReadOnlyRow id="account-email" label="Email" value={email} />
+          <ReadOnlyRow id="account-name" label="Name" value={name} locked={!admin} action={edit} />
+          <ReadOnlyRow id="account-email" label="Email" value={email} locked={!admin} />
           <Row label="Role">{role}</Row>
           <Row label="Password" action={<ChangePasswordDialog />}>
             <span aria-hidden="true" className="tracking-widest text-muted-foreground">
@@ -55,14 +60,16 @@ export default async function AccountPage() {
             <span className="sr-only">Hidden</span>
           </Row>
         </dl>
-        <p
-          id="account-names-note"
-          data-testid="names-note"
-          className="flex items-center gap-1.5 border-t border-border px-5 py-3 text-xs text-muted-foreground"
-        >
-          <Lock aria-hidden="true" className="size-3.5 shrink-0" />
-          {STAFF_MESSAGES.adminChangesNames}
-        </p>
+        {!admin && (
+          <p
+            id="account-names-note"
+            data-testid="names-note"
+            className="flex items-center gap-1.5 border-t border-border px-5 py-3 text-xs text-muted-foreground"
+          >
+            <Lock aria-hidden="true" className="size-3.5 shrink-0" />
+            {STAFF_MESSAGES.adminChangesNames}
+          </p>
+        )}
       </Card>
     </>
   );
@@ -85,7 +92,19 @@ function Row({ label, action, children }: { label: string; action?: ReactNode; c
  * Ім'я чи email: справжнє поле лише для читання (його можна виділити й скопіювати, а спроба змінити нічого не змінює —
  * AC-STAFF-12), але з вигляду — текст рядка, як роль: без межі й тла; замочок праворуч каже, що змінити не можна.
  */
-function ReadOnlyRow({ id, label, value }: { id: string; label: string; value: string }) {
+function ReadOnlyRow({
+  id,
+  label,
+  value,
+  locked,
+  action,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  locked: boolean;
+  action?: ReactNode;
+}) {
   return (
     <div className={ROW}>
       <dt>
@@ -98,11 +117,12 @@ function ReadOnlyRow({ id, label, value }: { id: string; label: string; value: s
           id={id}
           readOnly
           value={value}
-          aria-describedby="account-names-note"
+          aria-describedby={locked ? "account-names-note" : undefined}
           className="h-auto cursor-default truncate rounded-sm border-0 bg-transparent px-0 py-0 hover:border-0 pointer-coarse:text-sm"
         />
       </dd>
-      <Lock aria-hidden="true" className="size-3.5 text-muted-foreground max-sm:hidden" />
+      {locked && <Lock aria-hidden="true" className="size-3.5 text-muted-foreground max-sm:hidden" />}
+      {action && <div className="max-sm:mt-1.5">{action}</div>}
     </div>
   );
 }

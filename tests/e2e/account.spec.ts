@@ -59,6 +59,34 @@ for (const { role, email, label } of ROLES) {
   });
 }
 
+// Імена й email змінює адміністратор (AC-STAFF-11) — і свої теж, діалогом «Edit» з тією самою формою, що на картці
+// працівника; решті — замочок і текст AC-STAFF-12. Лише відкриваємо й закриваємо діалог: зміну перевіряє staff.spec.ts.
+test.describe("own name and email on the account page", () => {
+  test.describe("administrator", () => {
+    test.use({ storageState: "playwright/.auth/admin.json" });
+
+    test("edits their own name and email from the account page", async ({ page }) => {
+      await page.goto("/account");
+      await expect(page.getByTestId("names-note")).toHaveCount(0);
+      await page.getByRole("button", { name: "Edit", exact: true }).click();
+      const dialog = page.getByRole("dialog", { name: "Edit name and email" });
+      await expect(dialog.getByLabel("Email")).toHaveValue("admin@example.test");
+      await dialog.getByRole("button", { name: "Close" }).click();
+      await expect(dialog).toHaveCount(0);
+    });
+  });
+
+  test.describe("manager", () => {
+    test.use({ storageState: "playwright/.auth/manager1.json" });
+
+    test("sees that only an administrator changes names and emails", async ({ page }) => {
+      await page.goto("/account");
+      await expect(page.getByTestId("names-note")).toHaveText("Only an administrator can change names and emails");
+      await expect(page.getByRole("button", { name: "Edit", exact: true })).toHaveCount(0);
+    });
+  });
+});
+
 // Два сценарії вимоги PM 07: AC-STAFF-16 (правильний поточний і новий пароль на 12 знаків) і AC-STAFF-17 (неправильний
 // поточний). AC називають teacher1@example.test, але його пароль тримає UAT і інші тести, тож та сама поведінка — на
 // одноразовому акаунті.
