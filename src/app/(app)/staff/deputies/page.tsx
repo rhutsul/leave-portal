@@ -12,7 +12,6 @@ import { cn } from "@/lib/utils";
 import { ListTableHeader } from "../../substitutes/list-table-header";
 import { staffSession } from "../admin-session";
 import { StaffDenied } from "../denied";
-import { loadManagerCandidates } from "../load-staff-positions";
 import { AssignDeputyLink, AssignDeputySheet, type DeputyOption } from "./assign-deputy-sheet";
 import { DeputyMenu } from "./deputy-forms";
 
@@ -74,7 +73,7 @@ export default async function DeputiesPage({ searchParams }: PageProps<"/staff/d
   const today = kyivDate(new Date());
   const { assigned } = await searchParams;
 
-  const [{ data: rows, error: rowsError }, managers, people, { data: managerRoles, error: rolesError }] = await Promise.all([
+  const [{ data: rows, error: rowsError }, managers, { data: managerRows, error: rolesError }] = await Promise.all([
     supabase
       .from("deputy_assignments")
       .select(
@@ -82,9 +81,8 @@ export default async function DeputiesPage({ searchParams }: PageProps<"/staff/d
       )
       .order("start_date", { ascending: false }),
     loadResponsibleManagers(supabase),
-    loadManagerCandidates(supabase),
-    // Заступник — активний менеджер (D9): адміністраторів з кандидатів у менеджери посад тут не пропонуємо.
-    supabase.from("profiles").select("id").eq("role", "manager").is("deactivated_at", null),
+    // Заступник — активний менеджер (D9): адміністраторів тут не пропонуємо. Один запит — і кандидати, і їхні імена.
+    supabase.from("profiles").select("id, full_name, email").eq("role", "manager").is("deactivated_at", null).order("full_name"),
   ]);
   // Збій ролей — помилка сторінки, а не форма без кандидатів.
   const error = rowsError ?? rolesError;
@@ -94,8 +92,7 @@ export default async function DeputiesPage({ searchParams }: PageProps<"/staff/d
     const period = `${formatDateLong(a.start_date)} – ${formatDateLong(a.end_date)}`;
     return { ...a, managerName: manager, deputyName: deputy, period, state: deputyState(a.start_date, a.end_date, today) };
   });
-  const managerIds = new Set((managerRoles ?? []).map((r) => r.id));
-  const deputies: DeputyOption[] = people.filter((p) => managerIds.has(p.id)).map((p) => ({ id: p.id, name: p.name, hint: p.email }));
+  const deputies: DeputyOption[] = (managerRows ?? []).map((p) => ({ id: p.id, name: p.full_name ?? p.email ?? "", hint: p.email ?? "" }));
   const flashId = typeof assigned === "string" ? Number(assigned) : null;
   const added = assignments.find((a) => a.id === flashId);
 

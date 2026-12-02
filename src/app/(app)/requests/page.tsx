@@ -137,17 +137,21 @@ export default async function MyRequestsPage({ searchParams }: PageProps<"/reque
     months.set(month, [...(months.get(month) ?? []), r]);
   }
 
-  // «My substitutions» — частина розділу «My requests» (окремого пункту меню немає, DESIGN.md `AppNav`).
   const newRequest = (
+    <Link href="/requests/new" className={buttonVariants()}>
+      <Plus />
+      New request
+    </Link>
+  );
+  // «My substitutions» — частина розділу «My requests» (окремого пункту меню немає, DESIGN.md `AppNav`): лише в шапці,
+  // порожній стан лишає одну дію.
+  const headerActions = (
     <>
       <Link href="/substitutions" className={buttonVariants({ variant: "outline" })}>
         <UserRoundCheck />
         My substitutions
       </Link>
-      <Link href="/requests/new" className={buttonVariants()}>
-        <Plus />
-        New request
-      </Link>
+      {newRequest}
     </>
   );
 
@@ -156,7 +160,7 @@ export default async function MyRequestsPage({ searchParams }: PageProps<"/reque
       <PageHeader
         title="My requests"
         description="Each record is one position on one date. Your managers decide on each record separately."
-        actions={newRequest}
+        actions={headerActions}
       />
 
       {justSubmitted && (

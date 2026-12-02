@@ -473,6 +473,9 @@
     position: absolute;
     top: 0.375rem;
     right: 0.375rem;
+    /* Колонка дій таблиці — `w-px` (найвужча); у картці клітинка за шириною свого вмісту, інакше «⋯» вилазить за
+       картку й обрізається прокруткою. */
+    width: auto;
   }
   [data-stack] tbody > tr:has(> th[scope="rowgroup"]) {
     border: 0;
