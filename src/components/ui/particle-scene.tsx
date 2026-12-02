@@ -19,6 +19,7 @@ import {
   approach,
   buildField,
   FORM_COUNT,
+  frameSeconds,
   PALETTE_TOKENS,
   stageAt,
   tierBudget,
@@ -243,7 +244,7 @@ export default function ParticleScene({
 
     const draw = (now: number) => {
       if (!announced) born = now;
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = frameSeconds(now, last);
       last = now;
       const still = isStill();
       // Поява — за реальний час від появи сцени, а не за кількість кадрів; reduced motion — одразу на місці.

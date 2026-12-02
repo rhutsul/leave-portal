@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   approach,
+  frameSeconds,
   buildField,
   fieldTier,
   FORM_COUNT,
@@ -204,6 +205,26 @@ describe("stageAt", () => {
   it("starts at the first form without sections", () => {
     expect(stageAt([], 500)).toBe(0);
     expect(stageAt([0], 500)).toBe(0);
+  });
+});
+
+describe("frameSeconds", () => {
+  it("never goes negative when a frame starts before the event that asked for it", () => {
+    // Прокрутка на паузі: подія о 1000.0 мс, кадр, який вона замовила, — з міткою 941.0 мс.
+    expect(frameSeconds(941, 1000)).toBe(0);
+  });
+
+  it("keeps an ordinary frame and caps a long gap at 50 ms", () => {
+    expect(frameSeconds(1016, 1000)).toBeCloseTo(0.016);
+    expect(frameSeconds(5000, 1000)).toBe(0.05);
+  });
+
+  it("keeps smoothing towards the target with any frame time", () => {
+    for (const [now, last] of [[941, 1000], [1016, 1000], [5000, 1000]]) {
+      const next = approach(0.2, 1, frameSeconds(now, last), 3);
+      expect(next).toBeGreaterThanOrEqual(0.2);
+      expect(next).toBeLessThanOrEqual(1);
+    }
   });
 });
 

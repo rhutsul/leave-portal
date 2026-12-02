@@ -347,6 +347,17 @@ export function stageAt(
 }
 
 /** Плавне наближення до цілі за час `dt` (секунди): та сама швидкість на швидкій і повільній машині. */
+/**
+ * Скільки секунд минуло між кадрами сцени, від 0 до 0.05. Кадр, який замовила подія (прокрутка на паузі чи з reduced
+ * motion, пуск після паузи), отримує мітку початку кадру — вона буває на 8–60 мс раніша за `performance.now()` у
+ * самій події. Від'ємний крок обертав би згладжування (`approach`, `lerp`) навиворіт: замість наближення до цілі —
+ * віддалення, яке росте з кожною прокруткою, і після пуску поле металось би з боку в бік (ADR 0014). Довгий
+ * пропуск (вкладка у фоні) — не більше 50 мс, щоб поле не стрибало.
+ */
+export function frameSeconds(now: number, last: number): number {
+  return Math.min(0.05, Math.max(0, (now - last) / 1000));
+}
+
 export function approach(current: number, target: number, dt: number, rate: number): number {
   return current + (target - current) * Math.min(1, dt * rate);
 }
