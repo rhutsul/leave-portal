@@ -22,6 +22,10 @@ test("account opens from the mobile menu and fits the phone width", async ({ pag
   const open = page.getByRole("button", { name: "Change password" });
   expect((await open.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   await open.click();
+  // Діалог з'являється з масштабу 0.95 (DESIGN.md, розділ 11): міряємо, коли поява закінчилась.
+  const dialog = page.getByRole("dialog", { name: "Change password" });
+  await expect(dialog).toBeVisible();
+  await dialog.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
   const box = await page.getByLabel("Current password").boundingBox();
   expect(box?.height).toBeGreaterThanOrEqual(44);
   await cleanScreenshot(page, test.info().outputPath("account-password-390-light.png"));
