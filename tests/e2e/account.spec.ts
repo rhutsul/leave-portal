@@ -26,7 +26,15 @@ async function submitLogin(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
+/** Форма пароля — у панелі справа: кнопка рядка «Password» відкриває її, якщо вона ще закрита. */
+async function openPasswordSheet(page: Page) {
+  const sheet = page.getByRole("dialog", { name: "Change password" });
+  if (!(await sheet.isVisible())) await page.getByRole("button", { name: "Change password" }).click();
+  await expect(sheet).toBeVisible();
+}
+
 async function fillPasswords(page: Page, current: string, next: string, confirm = next) {
+  await openPasswordSheet(page);
   await page.getByLabel("Current password").fill(current);
   await page.getByLabel("New password", { exact: true }).fill(next);
   await page.getByLabel("Confirm new password").fill(confirm);
@@ -43,8 +51,8 @@ for (const { role, email, label } of ROLES) {
       await expect(page.getByRole("heading", { level: 1, name: "Account" })).toBeVisible();
       await expect(page.getByLabel("Email", { exact: true })).toHaveValue(email);
       await expect(page.getByRole("definition").filter({ hasText: new RegExp(`^${label}$`) })).toBeVisible();
-      // Ім'я й email — лише для читання (AC-STAFF-12): редагуються лише три поля пароля.
-      await expect(page.locator("main input:not([type=hidden]):not([readonly])")).toHaveCount(3);
+      // Ім'я й email — лише для читання (AC-STAFF-12): на сторінці жодного поля вводу, пароль — у панелі за кнопкою.
+      await expect(page.locator("main input:not([type=hidden]):not([readonly])")).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Change password" })).toBeVisible();
       await cleanScreenshot(page, test.info().outputPath(`account-1280-${role}.png`));
     });
@@ -71,11 +79,11 @@ test.describe("change own password", { tag: "@prod-writes" }, () => {
     await page.goto("/account");
 
     await fillPasswords(page, user.password, next);
-    await page.getByRole("button", { name: "Change password" }).click();
+    await page.getByRole("button", { name: "Save new password" }).click();
     await expect(page.getByText("Your password has been changed")).toBeVisible();
     await expect(page.getByLabel("Current password")).toHaveValue("");
     // Ця сесія лишається: сторінка після зміни відкривається без входу.
-    await page.reload();
+    await page.goto("/account");
     await expect(page.getByRole("heading", { level: 1, name: "Account" })).toBeVisible();
 
     await page.getByRole("button", { name: "Sign out" }).click();
@@ -98,15 +106,17 @@ test.describe("change own password", { tag: "@prod-writes" }, () => {
 
     // Поля перевіряє форма ще до відправки (рішення розробника, ADR 0011).
     await fillPasswords(page, user.password, "short", "short");
-    await page.getByRole("button", { name: "Change password" }).click();
+    await page.getByRole("button", { name: "Save new password" }).click();
     await expect(page.getByText("Use at least 8 characters.")).toBeVisible();
 
     await fillPasswords(page, `${user.password}-wrong`, `${user.password}-new`);
-    await page.getByRole("button", { name: "Change password" }).click();
+    await page.getByRole("button", { name: "Save new password" }).click();
     await expect(page.getByText("The current password is incorrect")).toBeVisible();
     await expect(page.getByLabel("Current password")).toHaveAttribute("aria-invalid", "true");
     await expect(page.getByText("Your password has been changed")).toHaveCount(0);
 
+    // Хрестик закриває панель і з набраним (Esc і клік повз — ні), далі вихід з бічної панелі.
+    await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/login/);
 

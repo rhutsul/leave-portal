@@ -124,8 +124,8 @@ export function ChangePasswordForm() {
       )}
 
       <div className="flex justify-end">
-        <SubmitButton pendingLabel="Changing…" className="max-sm:w-full pointer-coarse:h-11">
-          Change password
+        <SubmitButton pendingLabel="Saving…" className="max-sm:w-full pointer-coarse:h-11">
+          Save new password
         </SubmitButton>
       </div>
     </form>
