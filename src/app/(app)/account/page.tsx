@@ -42,7 +42,7 @@ export default async function AccountPage() {
   return (
     <>
       <PageHeader title="Account" description="Your details and password." />
-      <Card className="max-w-3xl gap-0 py-0">
+      <Card className="gap-0 py-0">
         <dl className="divide-y divide-border">
           {/* AC-STAFF-12: ім'я й email — лише для читання, під списком текст AC; змінити їх в обхід не дає база (D5). */}
           <ReadOnlyRow id="account-name" label="Name" value={name} />
