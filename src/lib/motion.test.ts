@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countUpText, highlightTarget, navSection } from "./motion";
+import { animatesPageIn, countUpText, highlightTarget, NAV_ALIASES, NAV_HREFS, navSection } from "./motion";
 
 // Рух у застосунку (DESIGN.md, розділ 11) — вигляд, а не AC PM: тому без AC ID у назвах.
 
@@ -43,6 +43,32 @@ describe("navSection", () => {
   it("does not treat Overview as the parent of every page or match a mere prefix", () => {
     expect(navSection("/design", hrefs)).toBeNull();
     expect(navSection("/requestsx", hrefs)).toBeNull();
+  });
+
+  it("puts a page nested under another address into its section", () => {
+    expect(navSection("/substitutions", NAV_HREFS, NAV_ALIASES)).toBe("/requests");
+    expect(navSection("/on-behalf", NAV_HREFS, NAV_ALIASES)).toBe("/decisions");
+    expect(navSection("/on-behalf/0b6f-employee", NAV_HREFS, NAV_ALIASES)).toBe("/decisions");
+    expect(navSection("/staff/deputies", NAV_HREFS, NAV_ALIASES)).toBe("/staff");
+    expect(navSection("/on-behalfx", NAV_HREFS, NAV_ALIASES)).toBeNull();
+  });
+
+  it("gives no section when the role does not see the item of that section", () => {
+    // Працівник без «Decisions» за прямим посиланням на /on-behalf: підсвітки немає.
+    expect(navSection("/on-behalf", ["/", "/requests"], NAV_ALIASES)).toBeNull();
+  });
+});
+
+describe("animatesPageIn", () => {
+  it("animates only when the menu section changes", () => {
+    expect(animatesPageIn("/balances", "/decisions")).toBe(true);
+    expect(animatesPageIn("/decisions", "/on-behalf")).toBe(false);
+    expect(animatesPageIn("/requests", "/substitutions")).toBe(false);
+    expect(animatesPageIn("/requests", "/requests/new")).toBe(false);
+  });
+
+  it("does not animate the first page the app shows", () => {
+    expect(animatesPageIn(undefined, "/decisions")).toBe(false);
   });
 });
 

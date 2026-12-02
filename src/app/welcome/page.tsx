@@ -7,8 +7,9 @@ import { Card } from "@/components/ui/card";
 import { Logo } from "@/components/ui/logo";
 import { ShowcaseCount } from "@/components/ui/motion";
 import { ParticleField } from "@/components/ui/particle-field";
+import { FieldToggle } from "@/components/ui/field-toggle";
 import { ThemeMenu } from "@/components/ui/theme-menu";
-import { parseTheme, THEME_COOKIE } from "@/lib/preferences";
+import { FIELD_COOKIE, isFieldOff, parseTheme, THEME_COOKIE } from "@/lib/preferences";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { OverviewPreview } from "./overview-preview";
@@ -81,7 +82,7 @@ function PortalLink({ signedIn, className, size }: { signedIn: boolean; classNam
   );
 }
 
-function Header({ signedIn, theme }: { signedIn: boolean; theme: ReturnType<typeof parseTheme> }) {
+function Header({ signedIn, theme, fieldOff }: { signedIn: boolean; theme: ReturnType<typeof parseTheme>; fieldOff: boolean }) {
   return (
     <header className="sticky top-0 z-10 border-b border-border/60 bg-background/75 backdrop-blur-md">
       <nav
@@ -103,6 +104,7 @@ function Header({ signedIn, theme }: { signedIn: boolean; theme: ReturnType<type
             </a>
           ))}
           <span className="flex pointer-coarse:*:size-11">
+            <FieldToggle initialOff={fieldOff} />
             <ThemeMenu initial={theme} />
           </span>
           <PortalLink signedIn={signedIn} size="sm" className="pointer-coarse:h-9" />
@@ -303,14 +305,16 @@ export default async function WelcomePage() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims);
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const cookieStore = await cookies();
+  const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
+  const fieldOff = isFieldOff(cookieStore.get(FIELD_COOKIE)?.value);
 
   return (
     // overflow-x-clip: декор, що виступає за край (картки прев'ю Overview), не дає прокрутки вбік, а sticky поля працює.
     <div className="welcome-field group/welcome flex flex-1 flex-col overflow-x-clip text-foreground">
       {/* Одне поле на всю сторінку: липке за вмістом, форма змінюється за прокруткою (ADR 0007). */}
       <ParticleField variant="welcome" className="sticky top-0 z-0 -mb-[100vh] h-screen" />
-      <Header signedIn={signedIn} theme={theme} />
+      <Header signedIn={signedIn} theme={theme} fieldOff={fieldOff} />
       <main className="relative z-1 flex flex-col">
         <Hero signedIn={signedIn} />
         <TrySection />

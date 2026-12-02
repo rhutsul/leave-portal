@@ -94,6 +94,8 @@ export async function updateEmployee(_prev: StaffActionState, formData: FormData
   if (error) return { ...failure(error), values: fields };
   revalidatePath("/staff");
   revalidatePath(`/staff/${employeeId}`);
+  // Адміністратор міняє й власні ім'я та email зі сторінки акаунта (там те саме поле й бічна панель з іменем).
+  revalidatePath("/account");
   return { errors: NO_ERRORS, message: "", done: true, link: null };
 }
 

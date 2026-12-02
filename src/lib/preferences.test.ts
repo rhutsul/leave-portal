@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSidebarCollapsed, parseTheme, preferenceCookie, themeAttribute } from "./preferences";
+import { isFieldOff, isSidebarCollapsed, parseTheme, preferenceCookie, themeAttribute } from "./preferences";
 
 describe("preferences cookies", () => {
   it("reads the theme cookie; a missing or broken value means System", () => {
@@ -20,6 +20,13 @@ describe("preferences cookies", () => {
     expect(isSidebarCollapsed("collapsed")).toBe(true);
     expect(isSidebarCollapsed("expanded")).toBe(false);
     expect(isSidebarCollapsed(undefined)).toBe(false);
+  });
+
+  it("pauses the background animation only for the value off", () => {
+    expect(isFieldOff("off")).toBe(true);
+    expect(isFieldOff("on")).toBe(false);
+    expect(isFieldOff("OFF")).toBe(false);
+    expect(isFieldOff(undefined)).toBe(false);
   });
 
   it("writes a site-wide cookie for a year, or removes it for null", () => {

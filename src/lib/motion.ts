@@ -11,15 +11,40 @@ export function highlightTarget(clicked: { href: string; from: string } | null, 
   return clicked && clicked.from === location ? clicked.href : pathname;
 }
 
+/** Пункти головного меню (`SidebarNav`), за всіх ролей разом: розділи застосунку для підсвітки й руху. */
+export const NAV_HREFS = ["/", "/requests", "/balances", "/calendar", "/decisions", "/register", "/substitutes", "/staff"] as const;
+
+/**
+ * Сторінки, вкладені в розділ, хоч їхня адреса й не починається з адреси пункту (DESIGN.md, `AppNav`): «My
+ * substitutions» — частина «My requests», заявка від імені («On behalf») — частина «Decisions». Адреси лишаються
+ * старими, щоб посилання не ламались.
+ */
+export const NAV_ALIASES: Readonly<Record<string, string>> = { "/substitutions": "/requests", "/on-behalf": "/decisions" };
+
+const within = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
+
 /**
  * Пункт меню, якому належить шлях: сам пункт або найглибший, чий шлях — початок цього (/requests/new → /requests,
- * /calendar/manage → /calendar). «/» — лише сама Overview, інакше він був би розділом кожної сторінки. Немає такого —
+ * /calendar/manage → /calendar, /staff/deputies → /staff); вкладена сторінка з `aliases` — пункт свого розділу
+ * (/on-behalf/… → /decisions). «/» — лише сама Overview, інакше він був би розділом кожної сторінки. Немає такого —
  * null: підсвітки немає.
  */
-export function navSection(path: string, hrefs: readonly string[]): string | null {
+export function navSection(path: string, hrefs: readonly string[], aliases: Readonly<Record<string, string>> = {}): string | null {
+  const alias = Object.keys(aliases).find((base) => within(path, base));
+  if (alias) return hrefs.includes(aliases[alias]) ? aliases[alias] : null;
   if (hrefs.includes(path)) return path;
   const parents = hrefs.filter((href) => href !== "/" && path.startsWith(`${href}/`));
   return parents.sort((a, b) => b.length - a.length)[0] ?? null;
+}
+
+/**
+ * Чи анімувати появу сторінки (`(app)/template.tsx`): лише коли змінився розділ меню. Перехід усередині розділу —
+ * My requests → New request чи My substitutions, Decisions → On behalf, Employees → Deputies — без руху, хоч
+ * template і перемонтовується на зміну першого сегмента адреси. `previous` — розділ попередньої сторінки (undefined —
+ * перше завантаження: без руху).
+ */
+export function animatesPageIn(previous: string | null | undefined, path: string): boolean {
+  return previous !== undefined && previous !== navSection(path, NAV_HREFS, NAV_ALIASES);
 }
 
 /**

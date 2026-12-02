@@ -41,7 +41,7 @@ describe("ChangePasswordForm", () => {
     expect(input(html, "confirm_password")).toContain('autoComplete="new-password"');
     expect(input(html, "new_password")).toContain('type="password"');
     expect(html).toContain("At least 8 characters.");
-    expect(html).toContain(">Change password<");
+    expect(html).toContain(">Save new password<");
     expect(html).not.toContain('role="alert"');
   });
 

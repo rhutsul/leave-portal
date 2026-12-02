@@ -24,9 +24,6 @@ let hydrated = false;
 export function markHydrated() {
   setTimeout(() => (hydrated = true));
 }
-export function isHydrated() {
-  return hydrated;
-}
 
 /**
  * Число, що «докручується» від нуля до значення, коли картка з'являється після переходу (DESIGN.md, розділ 11). Лише

@@ -17,8 +17,16 @@ test("account opens from the mobile menu and fits the phone width", async ({ pag
   // Без горизонтальної прокрутки сторінки (DESIGN.md, розділ 12).
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  // Поля пароля на дотику — 44 px заввишки (ADR 0008).
+  await cleanScreenshot(page, test.info().outputPath("account-390-light.png"), true);
+  // Пароль — у діалозі; кнопка й поля на дотику — 44 px заввишки (ADR 0008).
+  const open = page.getByRole("button", { name: "Change password" });
+  expect((await open.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  await open.click();
+  // Діалог з'являється з масштабу 0.95 (DESIGN.md, розділ 11): міряємо, коли поява закінчилась.
+  const dialog = page.getByRole("dialog", { name: "Change password" });
+  await expect(dialog).toBeVisible();
+  await dialog.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
   const box = await page.getByLabel("Current password").boundingBox();
   expect(box?.height).toBeGreaterThanOrEqual(44);
-  await cleanScreenshot(page, test.info().outputPath("account-390-light.png"), true);
+  await cleanScreenshot(page, test.info().outputPath("account-password-390-light.png"));
 });

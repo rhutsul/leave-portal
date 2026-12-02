@@ -54,7 +54,8 @@ test.describe("submitting on behalf of an employee", () => {
       try {
         await given(`manager1@example.test is the manager of ${employee.email}'s main position (Mon–Fri 08:30–15:30)`, async () => {
           await page.goto("/on-behalf");
-          await expect(page.getByRole("link", { name: "On behalf" })).toBeVisible();
+          // Заявка від імені — частина розділу «Decisions»: у меню підсвічено його пункт.
+          await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /^Decisions/ })).toHaveAttribute("aria-current", "true");
           await shot(page, "list");
         });
 
@@ -223,7 +224,8 @@ test.describe("who may submit on behalf", () => {
         await given("teacher1@example.test is signed in and has only the employee role", async () => {
           await page.goto("/");
           await expect(page.getByTestId("user-email")).toHaveText("teacher1@example.test");
-          await expect(page.getByRole("link", { name: "On behalf" })).toHaveCount(0);
+          await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /^Decisions/ })).toHaveCount(0);
+          await expect(page.getByRole("link", { name: "Request on behalf" })).toHaveCount(0);
         });
         await when(`teacher1@example.test opens the request on behalf of ${other.email} by a direct link`, async () => {
           await page.goto(`/on-behalf/${other.id}`);
@@ -293,11 +295,11 @@ test.describe("who may submit on behalf", () => {
       const page = await context.newPage();
       try {
         await given(`${manager.email} is a manager but no position is assigned to them`, async () => {
-          await page.goto("/");
-          await expect(page.getByRole("link", { name: "On behalf" })).toBeVisible();
+          await page.goto("/decisions");
+          await expect(page.getByRole("link", { name: "Request on behalf" })).toBeVisible();
         });
         await when(`${manager.email} opens the request on behalf of an employee`, async () => {
-          await page.getByRole("link", { name: "On behalf" }).click();
+          await page.getByRole("link", { name: "Request on behalf" }).click();
         });
         await thenStep(
           page,

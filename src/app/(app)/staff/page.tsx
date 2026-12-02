@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Plus, UsersRound } from "lucide-react";
+import { ChevronRight, Plus, UserRoundCog, UsersRound } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { EmployeeStatus } from "@/components/ui/employee-status";
@@ -33,10 +33,17 @@ export default async function StaffPage() {
         title="Employees"
         description="Everyone who can sign in to the portal, their role and main position."
         actions={
-          <Link href="/staff/new" className={buttonVariants()}>
-            <Plus />
-            Add employee
-          </Link>
+          <>
+            {/* Заступники (вимога 07) — частина розділу «Employees» (окремого пункту меню немає). */}
+            <Link href="/staff/deputies" className={buttonVariants({ variant: "outline" })}>
+              <UserRoundCog />
+              Deputies
+            </Link>
+            <Link href="/staff/new" className={buttonVariants()}>
+              <Plus />
+              Add employee
+            </Link>
+          </>
         }
       />
       {error ? (

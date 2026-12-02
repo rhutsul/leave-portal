@@ -76,7 +76,7 @@ export function ChangePasswordForm() {
         event.preventDefault();
         setTried(true);
       }}
-      className="flex max-w-md flex-col gap-4"
+      className="flex flex-col gap-4"
     >
       {state.done && !edited && (
         <Alert variant="info" role="status">
@@ -124,8 +124,8 @@ export function ChangePasswordForm() {
       )}
 
       <div className="flex justify-end">
-        <SubmitButton pendingLabel="Changing…" className="max-sm:w-full pointer-coarse:h-11">
-          Change password
+        <SubmitButton pendingLabel="Saving…" className="max-sm:w-full pointer-coarse:h-11">
+          Save new password
         </SubmitButton>
       </div>
     </form>

@@ -28,12 +28,16 @@ async function choosePerson(page: Page, label: string, email: string) {
 
 async function assign(page: Page, start: string, end: string) {
   await page.goto("/staff/deputies");
+  // Основна дія — посилання в шапці сторінки; форма — панель справа (?assign=1).
+  await page.getByRole("link", { name: "Assign deputy" }).click();
+  await expect(page.getByRole("dialog", { name: "Assign a deputy" })).toBeVisible();
   await choosePerson(page, "Absent manager", "manager1@example.test");
   await choosePerson(page, "Deputy", "manager2@example.test");
   await clickDate(page, start);
   await clickDate(page, end);
   await page.getByRole("button", { name: "Assign deputy" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Deputy assigned." })).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeHidden();
 }
 
 async function removeAll() {

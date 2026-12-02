@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CircleCheck, Plus, TriangleAlert, X } from "lucide-react";
+import { CircleCheck, Plus, TriangleAlert, UserRoundCheck, X } from "lucide-react";
 import { groupHistories } from "@/components/record-history";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
@@ -143,13 +143,24 @@ export default async function MyRequestsPage({ searchParams }: PageProps<"/reque
       New request
     </Link>
   );
+  // «My substitutions» — частина розділу «My requests» (окремого пункту меню немає, DESIGN.md `AppNav`): лише в шапці,
+  // порожній стан лишає одну дію.
+  const headerActions = (
+    <>
+      <Link href="/substitutions" className={buttonVariants({ variant: "outline" })}>
+        <UserRoundCheck />
+        My substitutions
+      </Link>
+      {newRequest}
+    </>
+  );
 
   return (
     <>
       <PageHeader
         title="My requests"
         description="Each record is one position on one date. Your managers decide on each record separately."
-        actions={newRequest}
+        actions={headerActions}
       />
 
       {justSubmitted && (

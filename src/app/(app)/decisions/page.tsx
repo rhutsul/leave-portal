@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, Info, Pencil, ShieldX, TriangleAlert, X } from "lucide-react";
+import { ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, Info, Pencil, ShieldX, TriangleAlert, UserRoundPlus, X } from "lucide-react";
 import { groupHistories, type HistoryRow, RecordHistory } from "@/components/record-history";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
@@ -187,6 +187,13 @@ export default async function DecisionsPage({ searchParams }: PageProps<"/decisi
           profile.role === "admin"
             ? "All records of every position. Each record is decided separately."
             : "Records of the positions you are responsible for. Each record is decided separately."
+        }
+        actions={
+          // Заявка від імені працівника (вимога 08) — частина розділу «Decisions» (окремого пункту меню немає).
+          <Link href="/on-behalf" className={buttonVariants({ variant: "outline" })}>
+            <UserRoundPlus />
+            Request on behalf
+          </Link>
         }
       />
 

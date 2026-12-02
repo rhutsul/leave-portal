@@ -37,9 +37,19 @@ for (const theme of ["light", "dark"] as const) {
       await shot(page, "employee-positions", true);
 
       await page.goto("/staff/deputies");
-      await expect(page.getByTestId("assign-deputy-form")).toBeVisible();
+      await expect(page.getByRole("link", { name: "Assign deputy" })).toBeVisible();
       await expectNoSidewaysScroll(page);
       await shot(page, "deputies", true);
+
+      // Форма — панель на весь екран, «Assign deputy» прикріплена внизу й не менша за 44 px.
+      await page.getByRole("link", { name: "Assign deputy" }).click();
+      await expect(page.getByTestId("assign-deputy-form")).toBeVisible();
+      const submit = (await page.getByRole("button", { name: "Assign deputy" }).boundingBox())!;
+      expect(submit.height).toBeGreaterThanOrEqual(44);
+      expect(submit.y).toBeGreaterThanOrEqual(0);
+      expect(submit.y + submit.height).toBeLessThanOrEqual(844);
+      await expectNoSidewaysScroll(page);
+      await shot(page, "deputies-assign");
     } finally {
       await context.close();
     }
