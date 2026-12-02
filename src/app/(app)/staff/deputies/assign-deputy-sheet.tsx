@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useActionState, useId, useState } from "react";
-import { ChevronLeft, CircleAlert, UsersRound } from "lucide-react";
+import { ChevronLeft, CircleAlert, Plus, UsersRound } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DatePickerField } from "@/components/ui/date-picker";
@@ -130,19 +130,44 @@ function AssignDeputyForm({ managers, deputies, today, onBack }: { managers: Dep
   );
 }
 
+const LIST = "/staff/deputies";
+
 /**
- * «Assign a deputy» (AC-STAFF-09; D9, D13) — робоча панель справа над списком заступників, відкрита за `?assign=1`
- * (той самий механізм, що помічник календаря): відсутній менеджер (той, хто відповідає хоч за одну посаду), заступник
+ * Основна дія сторінки: посилання на `?assign=1` (працює й у новій вкладці), але клік відкриває панель одразу, без
+ * запиту до сервера — адресу змінює `history.pushState`, а панель стежить за нею через `useSearchParams`.
+ */
+export function AssignDeputyLink() {
+  return (
+    <Link
+      href={`${LIST}?assign=1`}
+      scroll={false}
+      className={buttonVariants()}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        window.history.pushState(null, "", `${LIST}?assign=1`);
+      }}
+    >
+      <Plus />
+      Assign deputy
+    </Link>
+  );
+}
+
+/**
+ * «Assign a deputy» (AC-STAFF-09; D9, D13) — робоча панель справа над списком заступників, відкрита, поки в адресі
+ * `?assign=1`. Дані форми вже на сторінці, тож відкриття й закриття — лише зміна адреси без запиту до сервера
+ * (`history.pushState` / `replaceState`), з анімацією `Sheet` в обидва боки: відсутній менеджер (той, хто відповідає хоч за одну посаду), заступник
  * (активний менеджер, не сам відсутній) і період — `DatePickerField` `range`, обидві дати включно. Помилка поля — під
  * полем, решта (перетин, право) — над полями; тексти бази. Esc і клік повз не закривають панель, поки щось вибрано;
  * «Back» і хрестик — завжди. Телефон (ADR 0008) — на весь екран, дії прикріплені внизу.
  */
 export function AssignDeputySheet({ managers, deputies, today }: { managers: DeputyOption[]; deputies: DeputyOption[]; today: string }) {
-  const router = useRouter();
-  const close = () => router.replace("/staff/deputies", { scroll: false });
+  const open = useSearchParams().get("assign") === "1";
+  const close = () => window.history.replaceState(null, "", LIST);
   const ready = managers.length > 0 && deputies.length > 0;
   return (
-    <Sheet open onOpenChange={closeUnlessDraft(close, hasDraft)}>
+    <Sheet open={open} onOpenChange={closeUnlessDraft(close, hasDraft)}>
       <SheetContent className="max-md:max-w-none max-md:border-0">
         <SheetHeader
           className="border-b-0"

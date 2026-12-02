@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CircleCheck, Plus, UserRoundCheck, X } from "lucide-react";
+import { CircleCheck, UserRoundCheck, X } from "lucide-react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -13,7 +13,7 @@ import { ListTableHeader } from "../../substitutes/list-table-header";
 import { staffSession } from "../admin-session";
 import { StaffDenied } from "../denied";
 import { loadManagerCandidates } from "../load-staff-positions";
-import { AssignDeputySheet, type DeputyOption } from "./assign-deputy-sheet";
+import { AssignDeputyLink, AssignDeputySheet, type DeputyOption } from "./assign-deputy-sheet";
 import { DeputyMenu } from "./deputy-forms";
 
 export const metadata: Metadata = { title: "Deputies · Leave portal" };
@@ -64,15 +64,15 @@ function AssignedAlert({ summary }: { summary: string | null }) {
 /**
  * Заступники (AC-STAFF-09, -10, -19; D9, D10): список призначень — спершу чинні, далі майбутні й завершені (приглушені)
  * — зі станом «Current» / «Upcoming» / «Ended» за сьогодні (Київ), «⋯» — «Remove». Основна дія «Assign deputy» — у
- * шапці, форма — панеллю справа за `?assign=1` (зразок адмінської форми з кількох полів, DESIGN.md розділ 5). Порожній
- * список — текст AC-STAFF-19. Лише адміністратор (AC-STAFF-13, -14). Два зовнішні ключі на profiles — embed лише з
+ * шапці, форма — панеллю справа за `?assign=1`, що відкривається на клієнті без запиту до сервера (зразок адмінської
+ * форми з кількох полів, DESIGN.md розділ 5). Порожній список — текст AC-STAFF-19. Лише адміністратор (AC-STAFF-13, -14). Два зовнішні ключі на profiles — embed лише з
  * назвою ключа.
  */
 export default async function DeputiesPage({ searchParams }: PageProps<"/staff/deputies">) {
   const { supabase, isAdmin } = await staffSession();
   if (!isAdmin) return <StaffDenied />;
   const today = kyivDate(new Date());
-  const { assign, assigned } = await searchParams;
+  const { assigned } = await searchParams;
 
   const [{ data: rows, error: rowsError }, managers, people, { data: managerRoles, error: rolesError }] = await Promise.all([
     supabase
@@ -104,14 +104,7 @@ export default async function DeputiesPage({ searchParams }: PageProps<"/staff/d
       <PageHeader
         title="Deputies"
         description="A deputy decides the records of an absent manager's positions on the days of the assignment."
-        actions={
-          !rolesError && (
-            <Link href="/staff/deputies?assign=1" scroll={false} className={buttonVariants()}>
-              <Plus />
-              Assign deputy
-            </Link>
-          )
-        }
+        actions={!rolesError && <AssignDeputyLink />}
       />
       <AssignedAlert summary={added ? `${added.deputyName} for ${added.managerName}, ${added.period}.` : null} />
       {error ? (
@@ -157,7 +150,7 @@ export default async function DeputiesPage({ searchParams }: PageProps<"/staff/d
           </Table>
         </div>
       )}
-      {assign === "1" && !rolesError && <AssignDeputySheet managers={managers} deputies={deputies} today={today} />}
+      {!rolesError && <AssignDeputySheet managers={managers} deputies={deputies} today={today} />}
     </>
   );
 }
