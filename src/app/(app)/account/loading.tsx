@@ -6,8 +6,8 @@ export default function Loading() {
   return (
     <LoadingPage>
       <HeaderShape action={false} />
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-4 rounded-lg border border-border bg-card p-5">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-4 rounded-lg border border-border bg-card p-5">
           <Skeleton className="h-5 w-32" />
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex flex-col gap-1.5">
@@ -16,15 +16,15 @@ export default function Loading() {
             </div>
           ))}
         </div>
-        <div className="flex min-w-0 flex-[999_1_420px] flex-col gap-4 rounded-lg border border-border bg-card p-5">
+        <div className="flex min-w-0 flex-col gap-4 rounded-lg border border-border bg-card p-5">
           <Skeleton className="h-5 w-40" />
           {[0, 1, 2].map((i) => (
-            <div key={i} className="flex max-w-md flex-col gap-1.5">
+            <div key={i} className="flex flex-col gap-1.5">
               <Skeleton className="h-3.5 w-28" />
               <Skeleton className="h-9 rounded-md" />
             </div>
           ))}
-          <div className="flex max-w-md justify-end">
+          <div className="flex justify-end">
             <Skeleton className="h-9 w-36 rounded-md max-sm:w-full" />
           </div>
         </div>

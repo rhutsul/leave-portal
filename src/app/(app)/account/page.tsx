@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Lock } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,8 +40,9 @@ export default async function AccountPage() {
   return (
     <>
       <PageHeader title="Account" description="Your details and password." />
-      <div className="flex flex-wrap items-start gap-6">
-        <Card className="min-w-0 flex-[1_1_280px]">
+      {/* Дві рівні колонки від lg (як сторінки з карткою поруч зі списком), вужче — одна під одною. */}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle>Your details</CardTitle>
             <CardDescription>Your name, email and role.</CardDescription>
@@ -57,7 +59,7 @@ export default async function AccountPage() {
             </dl>
           </CardContent>
         </Card>
-        <Card className="min-w-0 flex-[999_1_420px]">
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle>Change password</CardTitle>
             <CardDescription>You stay signed in here; other devices are signed out.</CardDescription>
@@ -71,11 +73,25 @@ export default async function AccountPage() {
   );
 }
 
+/**
+ * Поле лише для читання: справжнє поле (його можна виділити й скопіювати, а спроба змінити нічого не змінює —
+ * AC-STAFF-12), але з вигляду не схоже на поле вводу — тло `muted` без межі й замочок праворуч, щоб людина не
+ * намагалась його редагувати.
+ */
 function ReadOnlyField({ id, label, value }: { id: string; label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} readOnly value={value} aria-describedby="account-names-note" className="pointer-coarse:h-11" />
+      <div className="relative">
+        <Input
+          id={id}
+          readOnly
+          value={value}
+          aria-describedby="account-names-note"
+          className="cursor-default border-transparent bg-muted pr-9 hover:border-transparent pointer-coarse:h-11"
+        />
+        <Lock aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
+      </div>
     </div>
   );
 }

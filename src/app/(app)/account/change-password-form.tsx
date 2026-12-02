@@ -76,7 +76,7 @@ export function ChangePasswordForm() {
         event.preventDefault();
         setTried(true);
       }}
-      className="flex max-w-md flex-col gap-4"
+      className="flex flex-col gap-4"
     >
       {state.done && !edited && (
         <Alert variant="info" role="status">
