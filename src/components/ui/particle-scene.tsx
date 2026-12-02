@@ -216,6 +216,7 @@ export default function ParticleScene({
     // Початок появи — перший намальований кадр, а не монтування: інакше після затримки точки вже стояли б на місці.
     let born = last;
     let announced = false;
+    let introDone = false;
     const reduced = reducedQuery();
     // Застиглий кадр — і з reduced motion, і на паузі (ADR 0014): форми, кольори й прокрутка ті самі, лише без руху.
     const isStill = () => reduced.matches || pausedByPerson();
@@ -247,8 +248,10 @@ export default function ParticleScene({
       const dt = frameSeconds(now, last);
       last = now;
       const still = isStill();
-      // Поява — за реальний час від появи сцени, а не за кількість кадрів; reduced motion — одразу на місці.
-      u.uIntro.value = still ? 1 : Math.min(1, (now - born) / 1000 / INTRO_SECONDS);
+      // Поява — за реальний час від появи сцени, а не за кількість кадрів; reduced motion — одразу на місці. Раз
+      // завершена (зокрема застиглим кадром на паузі), поява не починається знову після пуску (рев'ю CodeRabbit).
+      u.uIntro.value = introDone || still ? 1 : Math.min(1, (now - born) / 1000 / INTRO_SECONDS);
+      if (u.uIntro.value >= 1) introDone = true;
       state.stage = still ? state.target : approach(state.stage, state.target, dt, 2.4);
       if (!still) state.time += dt;
       const outside = Math.abs(mouse.at.x) > 5;

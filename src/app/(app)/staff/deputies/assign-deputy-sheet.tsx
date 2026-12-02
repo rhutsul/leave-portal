@@ -49,7 +49,9 @@ function PersonSelect({
     <div className="flex min-w-0 flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <Select value={value} items={items} onValueChange={(v) => onChange(v ? String(v) : null)}>
-        <SelectTrigger id={id} className="w-full" aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined}>
+        {/* Обов'язкове — для зчитувача (`aria-required`), без `required`: інакше браузер показав би свою підказку
+            замість нашої помилки під полем (DESIGN.md, розділ 6; рев'ю CodeRabbit). */}
+        <SelectTrigger id={id} className="w-full" aria-required="true" aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined}>
           <SelectValue placeholder="Choose a person…" />
         </SelectTrigger>
         <SelectContent>

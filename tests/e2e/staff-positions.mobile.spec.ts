@@ -46,6 +46,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByTestId("assign-deputy-form")).toBeVisible();
       const submit = (await page.getByRole("button", { name: "Assign deputy" }).boundingBox())!;
       expect(submit.height).toBeGreaterThanOrEqual(44);
+      expect(submit.y).toBeGreaterThanOrEqual(0);
       expect(submit.y + submit.height).toBeLessThanOrEqual(844);
       await expectNoSidewaysScroll(page);
       await shot(page, "deputies-assign");
