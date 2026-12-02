@@ -1,6 +1,6 @@
 // Редактор розкладу й заступники (вимога PM 07, D7–D9 impl-staff-management): ті самі правила й тексти, що в базі.
 import { describe, expect, it } from "vitest";
-import { deputyEnd, deputyState, DEPUTY_MESSAGES } from "./deputy";
+import { deputyEnd, deputyField, deputyState, DEPUTY_MESSAGES, sortDeputies } from "./deputy";
 import { blocksFromWeek, copyMondayToWeekdays, defaultWeek, emptyWeek, POSITION_MESSAGES, readBlocks, weekFromBlocks } from "./position";
 
 describe("weekly schedule editor", () => {
@@ -64,5 +64,33 @@ describe("deputies", () => {
 
   it("AC-STAFF-19: the empty list says so verbatim", () => {
     expect(DEPUTY_MESSAGES.none).toBe("No deputies assigned");
+  });
+});
+
+// Вигляд сторінки заступників (порядок, поле помилки) — за розробником, AC PM про це немає: тому без AC ID.
+describe("deputies page", () => {
+  const row = (id: number, start_date: string, end_date: string) => ({ id, start_date, end_date });
+
+  it("lists current assignments first, then upcoming, then ended; newer first within a state", () => {
+    const rows = [
+      row(1, "2026-11-02", "2026-11-06"), // ended
+      row(2, "2026-12-14", "2026-12-18"), // upcoming
+      row(3, "2026-12-01", "2026-12-04"), // current
+      row(4, "2027-01-04", "2027-01-08"), // upcoming
+      row(5, "2026-11-30", "2026-12-11"), // current
+    ];
+    expect(sortDeputies(rows, "2026-12-02").map((r) => r.id)).toEqual([3, 5, 4, 2, 1]);
+    expect(rows.map((r) => r.id)).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("shows a database message under the field it is about, and the rest above the fields", () => {
+    expect(deputyField(DEPUTY_MESSAGES.noManager)).toBe("manager");
+    expect(deputyField("Choose a manager of at least one position")).toBe("manager");
+    expect(deputyField("A manager can't be their own deputy")).toBe("deputy");
+    expect(deputyField("A deputy must be a manager")).toBe("deputy");
+    expect(deputyField(DEPUTY_MESSAGES.noDates)).toBe("period");
+    expect(deputyField("The end date must be on or after the start date")).toBe("period");
+    expect(deputyField("This deputy is already assigned to this manager for these dates")).toBeNull();
+    expect(deputyField("Only an administrator can do this")).toBeNull();
   });
 });
