@@ -204,12 +204,13 @@ shadcn/ui (CLI 4.22.x, Base UI) + `tw-animate-css` + `lucide-react` — диза
   --strict-mcp-config --permission-mode plan` (plan, заборона `Edit`/`Write`, `git push`, команд `vercel`/`supabase`,
   що змінюють деплой, змінні чи базу; Supabase MCP — проєкт staging). Агент лише пропонує; відкат, змінні, деплой —
   людина. Нові інструменти запису MCP, яких немає в `deny`, — додавати поіменно (звіряти з `/mcp`).
-- Ланцюг постачання (WS11, трек D): `.github/dependabot.yml` (npm і дії, щотижня, `cooldown`, групи; `next`,
-  `eslint-config-next`, `react`, `react-dom`, `supabase`, `@supabase/*`, `shadcn` — лише патчі, мажорні `typescript`,
-  `eslint`, `@types/react*`, `@types/node` і будь-які `@fission-ai/openspec` ігноруються — стек вище; кожен виняток —
-  з коментарем, чому і коли прибрати). Vercel ставить пакети так само, як CI, — `npm ci` за lockfile
+- Ланцюг постачання (WS11, трек D): проєкт завершено, тож щотижневі PR Dependabot вимкнено (`.github/dependabot.yml`
+  прибрано 2026-12-22; повернути — з історії git, там і винятки стеку з причинами). Security updates Dependabot
+  (перемикач у налаштуваннях репо) лишаються; preview для гілок `dependabot/**` Vercel не збирає (`vercel.json` →
+  `git.deploymentEnabled`): база staging не відповідає, і кожен такий preview давав червоний smoke й алерт у Telegram.
+  Перед злиттям такого PR збірку перевіряє job `app` у CI. Vercel ставить пакети так само, як CI, — `npm ci` за lockfile
   (`vercel.json` → `installCommand`): інакше `npm install` на Vercel перераховує peer-залежності, і PR із зеленим CI
-  дає червоний деплой (#108). Перед злиттям PR оновлень дивимось і статус деплою preview, не лише CI. Далі —
+  дає червоний деплой (#108). Далі —
   `.npmrc` `min-release-age=7` (npm ≥ 11.10; термінове — разово `--min-release-age=0` з поясненням у PR); кожне
   `uses:` у workflow — за повним SHA з `# vX.Y.Z` (перевірка: `grep -rn "uses:" .github/workflows | grep -vE
   "@[0-9a-f]{40} # v"` — порожньо).
